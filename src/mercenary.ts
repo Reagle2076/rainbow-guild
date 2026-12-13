@@ -126,8 +126,16 @@ function setup(){
  let soundContext:AudioContext|undefined;
  // A fresh launch always enables audio. A browser waiting for activation
  // is different from the player explicitly muting the game.
+ // Browsers block sound until the player interacts with the page, so the
+ // title opens behind a "click anywhere" layer. That first click unlocks
+ // audio, starts the theme, and can't accidentally press a menu button.
+ const tapStart=el('tapStart');
+ const closeTap=()=>{tapStart.hidden=true};
+ tapStart.onclick=closeTap;
  function updateSound(){
    const on=!muted,waiting=on&&soundContext?.state!=='running';
+   tapStart.firstElementChild!.textContent=tr('点击任意位置开始','Click anywhere to start');
+   if(!waiting||menu.hidden)closeTap();
    const title=waiting?tr('声音已开启，点击播放（M）','Sound on · Click to play (M)'):
      on?tr('关闭声音（M）','Mute (M)'):tr('开启声音（M）','Turn sound on (M)');
    music(on&&!menu.hidden&&!document.hidden?soundContext:undefined,muted||document.hidden);
@@ -159,7 +167,7 @@ function setup(){
    volume()
  }
  window.addEventListener('pointerdown',enableOnGesture);
- window.addEventListener('keydown',enableOnGesture);
+ window.addEventListener('keydown',e=>{if(!tapStart.hidden&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();enableOnGesture(e);closeTap()});
  window.addEventListener('touchend',enableOnGesture,{passive:true});
  document.body.style.setProperty('--meadow','url("'+scene.background+'")');
 

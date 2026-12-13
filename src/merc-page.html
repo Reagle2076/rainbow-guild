@@ -427,6 +427,11 @@ td:last-child{color:#ffdc79;font-size:1.12rem}
  .details{padding-inline:.12rem}.countBox{gap:.18rem}.countBox button{gap:.1rem}
  .preview .row{flex-wrap:wrap}.preview .foes{order:3;flex:0 0 100%}
 }
+#tapStart{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8dvh;background:linear-gradient(#0000 55%,#0b2f2b8c);cursor:pointer;border:0;font:inherit}
+#tapStart[hidden]{display:none}
+#tapStart span{color:#fff3c3;background:#124b45ed;border:2px solid #ffe08a;border-radius:2em;padding:.6em 1.7em;font-weight:700;font-size:clamp(15px,1.5vw,28px);box-shadow:0 .4em 1.4em #0005;animation:tapPulse 1.8s ease-in-out infinite}
+@keyframes tapPulse{50%{transform:scale(1.05);box-shadow:0 .4em 2em #ffe08a66}}
+@media(prefers-reduced-motion:reduce){#tapStart span{animation:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 /* Title screen. Keep the controls in the sky and reserve the path for the party. */
 #menu{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#9edee9;font-size:clamp(11px,min(1.1vw,2.1dvh),32px);--leaf:#11544b}
@@ -561,6 +566,7 @@ html:lang(en) #loading [lang="zh-CN"],html:lang(zh) #loading [lang="en"]{display
 </style>
 </head>
 <body>
+<button id="tapStart" type="button"><span>Click anywhere to start</span></button>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
 <defs>
 <linearGradient id="au" x2="0" y2="1"><stop stop-color="#fff5a2"/><stop offset=".48" stop-color="#ffce46"/><stop offset="1" stop-color="#ed8413"/></linearGradient>
