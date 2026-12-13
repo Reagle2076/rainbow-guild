@@ -1,8 +1,8 @@
 # Rainbow Guild · 彩虹团
 
-![Rainbow Guild title screen](docs/title-screen.jpg)
+[![Rainbow Guild – watch the trailer](docs/title-screen.jpg)](https://youtu.be/jfUbYaJBnus)
 
-**▶ [Play in your browser](https://reagle2076.github.io/rainbow-guild/)** — no download needed (Chrome or Edge recommended)
+**▶ [Watch the gameplay trailer (1 min)](https://youtu.be/jfUbYaJBnus)** · **[Play in your browser](https://reagle2076.github.io/rainbow-guild/)** — no download needed (Chrome or Edge recommended)
 
 **Hire a crew. They fight on their own. You choose the target.**
 Rainbow Guild is a 3D browser auto-battler about spending wisely. You start with 60 gold, hire animal mercenaries, and send them against the Shadow Guild across five stages. Your fighters make their own decisions, but you can step in and give orders at any moment. After every stage the market reprices each mercenary by how well they performed, so every hire is a bet.
