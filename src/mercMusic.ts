@@ -24,7 +24,7 @@ export function makeTitleMusic(){
     const offset=position%node.loopEnd;
     node.connect(gain).connect(ctx.destination);
     gain.gain.setValueAtTime(level,now);
-    gain.gain.linearRampToValueAtTime(.32,now+.32);
+    gain.gain.linearRampToValueAtTime(.16,now+.32);
     voice={node,gain,started:now,offset,ends:Infinity};
     node.onended=()=>{
       node.disconnect();gain.disconnect();

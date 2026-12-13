@@ -126,19 +126,13 @@ function setup(){
  let soundContext:AudioContext|undefined;
  // A fresh launch always enables audio. A browser waiting for activation
  // is different from the player explicitly muting the game.
- // Browsers block sound until the player interacts with the page, so the
- // title opens behind a "click anywhere" layer. That first click unlocks
- // audio, starts the theme, and can't accidentally press a menu button.
- const tapStart=el('tapStart');
- const closeTap=()=>{tapStart.hidden=true};
- tapStart.onclick=closeTap;
  function updateSound(){
    const on=!muted,waiting=on&&soundContext?.state!=='running';
-   tapStart.firstElementChild!.textContent=tr('点击任意位置开始','Click anywhere to start');
-   if(!waiting||menu.hidden)closeTap();
    const title=waiting?tr('声音已开启，点击播放（M）','Sound on · Click to play (M)'):
      on?tr('关闭声音（M）','Mute (M)'):tr('开启声音（M）','Turn sound on (M)');
-   music(on&&!menu.hidden&&!document.hidden?soundContext:undefined,muted||document.hidden);
+   // The theme plays on the main menu and keeps going on the hire screen.
+   const calm=!menu.hidden||(phase==='shop'&&!el('shop').hidden);
+   music(on&&calm&&!document.hidden?soundContext:undefined,muted||document.hidden);
    for(const id of ['volume','sound','menuSound'])
      label(id,on?'sound':'muted',title)
  }
@@ -167,7 +161,7 @@ function setup(){
    volume()
  }
  window.addEventListener('pointerdown',enableOnGesture);
- window.addEventListener('keydown',e=>{if(!tapStart.hidden&&(e.code==='Enter'||e.code==='Space'))e.preventDefault();enableOnGesture(e);closeTap()});
+ window.addEventListener('keydown',enableOnGesture);
  window.addEventListener('touchend',enableOnGesture,{passive:true});
  document.body.style.setProperty('--meadow','url("'+scene.background+'")');
 
@@ -212,7 +206,7 @@ function setup(){
  }
  function enterGame(){
    chirp('tag');
-   menu.hidden=true;canvas.hidden=false;updateSound();
+   menu.hidden=true;canvas.hidden=false;
    const translate=refreshLanguage;
    refreshLanguage=false;
    if(!suspended){shop(opening());return}
@@ -226,7 +220,7 @@ function setup(){
      else el('summary').hidden=false
    }else if(translate)shop(market,draft);
    else el('shop').hidden=false;
-   suspended=null
+   suspended=null;updateSound()
  }
  function confirmRestart(){
    dialog(`<h2>${tr('重新开始？','Start a new run?')}</h2><p>${tr('当前挑战的进度、阵容和身价会重置。你将带着 60 金币回到第一关。','This resets your progress, team and hiring fees. You’ll return to Stage 1 with 60 gold.')}</p><div class="actions"><button class="btn panel" id="back">${tr('取消','Cancel')}</button><button class="btn gold" id="confirm">${tr('重新开始','New Run')}</button></div>`);
@@ -251,22 +245,64 @@ function setup(){
  document.addEventListener('fullscreenchange',screenStatus);
 
  function rules(){
-   const guide=english?`<h2>Field Guide</h2>
-   <h3>Five stages, one purse</h3><p>Start with 60 gold. Click a portrait or + to hire a fighter. Click a name to see skills. You can hire the same fighter more than once. Hiring order sets starting positions.</p>
-   <p>Contracts last one stage. After each win, pay your team and collect the bounty. Hire again for the next stage. Lose or draw and you can retry at the same prices.</p>
-   <h3>Command your team</h3><p>Your allies fight on their own. Click a numbered ally or their portrait to take command. Click the ground to move, or click an enemy or their health bar to focus attacks. Enemies have letter badges. You can give orders while paused.</p>
-   <p>Ranged attacks can hit allies. You can’t target Jade Fox during Vanish.</p>
-   <p>Use number keys to select allies, hold Shift to add more or drag a box around a group. A selects everyone. X restores automatic control. Esc clears the selection. Space pauses or resumes.</p>
-   <h3>Contribution and fees</h3><p>Each point of damage dealt earns 1 point. Taking damage for allies earns 0.6 per point, control earns 6 per second and protection earns 0.8 per point. Healing counts toward protection only for HP actually restored to teammates. Fallen fighters keep their score.</p>
-   <p>After a win, compare each class’s average score with the team average. Reaching 50%, 80%, 120% or 160% earns a raise of 2, 4, 6 or 8 gold respectively. Each class gets at most one raise per stage.</p>
-   <h3>Bench discounts</h3><p>Skipping a fighter once has no effect. Skip them again and their fee drops by 2 gold on the second and third stages in a row, 3 on the fourth and fifth, then 4 each time. The minimum fee is 10 gold. Hiring them resets the streak.</p>`:
-   `<h2>佣兵手册</h2>
-   <h3>五关连战</h3><p>开局 60 金币。点立绘或加号雇佣，点名字看技能，同一角色可重复选。雇佣顺序决定出场位置。每份合同只管一关，胜利后结算佣金、领取赏金，下一关重新组队。失利或平局可以原价重试。</p>
-   <h3>你来指挥</h3><p>我方用数字编号，暗影团用字母编号。点我方小人或头像，再点地面调动、点敌人或敌方血条集火。墨狐藏锋时无法重新选为目标。远程攻击可能误伤友军。暂停时也能下令。</p>
-   <p>数字键选人，Shift 加选，拖动框选。A 全选，X 恢复自主，Esc 取消选择，空格暂停。</p>
-   <h3>贡献与身价</h3><p>每点有效伤害计 1 分，替队友承伤每点 0.6 分，有效控制每秒 6 分，保护队友每点 0.8 分。白兔为队友实际恢复的生命计入保护，溢出和自疗不计。倒下的队员保留贡献。</p>
-   <p>同职业的人均得分与全队人均相比，低于 50% 不涨。达到 50%、80%、120%、160% 时分别涨 2、4、6、8 金币。每个职业一关只调一次价。</p>
-   <h3>冷板凳折扣</h3><p>首关未选不变，连续第 2、3 关各降 2，第 4、5 关各降 3，此后每关降 4，最低 10 金币。再次雇佣后重新计数。</p>`;
+   const k=(...keys:string[])=>keys.map(x=>`<kbd>${x}</kbd>`).join('');
+   const row=(keys:string,text:string)=>`<li><span class="gKeys">${keys}</span><span>${text}</span></li>`;
+   const chip=(value:string,label:string)=>`<li><b>${value}</b><span>${label}</span></li>`;
+   const step=(n:number,title:string,text:string)=>`<li><i>${n}</i><h4>${title}</h4><p>${text}</p></li>`;
+   const guide=english?`<div class="guide"><h2>Field Guide</h2>
+   <p class="gLead">Hire a crew, let them fight, and keep your purse growing across five stages.</p>
+   <ol class="gLoop">
+    ${step(1,'Hire',`Start with ${coin(60)}. Every class starts at ${coin(20)}. Hire the same class as often as you like. Hiring order sets starting positions.`)}
+    ${step(2,'Fight','Your crew fights on its own. Take command whenever you want, even while paused.')}
+    ${step(3,'Get paid',`Win to collect the bounty: ${coin(40)} ${coin(60)} ${coin(80)} ${coin(100)}. Contracts last one stage. Lose or draw and you can retry at the same prices.`)}
+   </ol>
+   <h3>Commands</h3>
+   <ul class="gKeysList">
+    ${row(k('Click')+k('1–9'),'Select an ally')}${row(k('Shift'),'Add to the selection')}
+    ${row(k('Drag'),'Box-select a group')}${row(k('A'),'Select everyone')}
+    ${row(k('Click ground'),'Move')}${row(k('Click enemy'),'Focus fire')}
+    ${row(k('X'),'Back to auto battle')}${row(k('Esc'),'Clear the selection')}
+    ${row(k('Space'),'Pause or resume')}${row(k('M'),'Sound on or off')}
+   </ul>
+   <p class="gNote">Ranged attacks can hit allies. Jade Fox can’t be targeted during Vanish.</p>
+   <h3>Contribution score</h3>
+   <ul class="gChips">${chip('1','per damage dealt')}${chip('0.6','per damage taken for allies')}${chip('6','per second of control')}${chip('0.8','per point of protection')}</ul>
+   <p class="gNote">Healing counts as protection only for HP actually restored to teammates. Fallen fighters keep their score.</p>
+   <h3>Fees after each win</h3>
+   <p>Each class’s average score is compared with the team average:</p>
+   <ul class="gScale up">${chip('+0','below 50%')}${chip('+2','50%')}${chip('+4','80%')}${chip('+6','120%')}${chip('+8','160%')}</ul>
+   <p class="gNote">Each class’s fee changes at most once per stage.</p>
+   <h3>Bench discounts</h3>
+   <p>Fighters you leave on the bench get cheaper. Stages skipped in a row:</p>
+   <ul class="gScale down">${chip('0','1st')}${chip('−2','2nd')}${chip('−2','3rd')}${chip('−3','4th')}${chip('−3','5th')}${chip('−4','after')}</ul>
+   <p class="gNote">The minimum fee is ${coin(10)}. Hiring a fighter resets their streak.</p></div>`:
+   `<div class="guide"><h2>佣兵手册</h2>
+   <p class="gLead">雇一支队伍，让他们自己打，五关下来把钱袋越赚越鼓。</p>
+   <ol class="gLoop">
+    ${step(1,'雇佣',`开局 ${coin(60)}，每种佣兵起价 ${coin(20)}。同一职业可以重复雇佣，雇佣顺序决定出场位置。`)}
+    ${step(2,'战斗','队员会自主作战。你随时可以接管指挥，暂停时也能下令。')}
+    ${step(3,'领赏',`获胜领取赏金：${coin(40)} ${coin(60)} ${coin(80)} ${coin(100)}。合同只管一关。失利或平局可以原价重试。`)}
+   </ol>
+   <h3>指挥</h3>
+   <ul class="gKeysList">
+    ${row(k('点选')+k('1–9'),'选中队员')}${row(k('Shift'),'加选')}
+    ${row(k('拖动'),'框选一组')}${row(k('A'),'全选')}
+    ${row(k('点地面'),'移动')}${row(k('点敌人'),'集火')}
+    ${row(k('X'),'恢复自主战斗')}${row(k('Esc'),'取消选择')}
+    ${row(k('空格'),'暂停 / 继续')}${row(k('M'),'开关声音')}
+   </ul>
+   <p class="gNote">远程攻击可能误伤友军。墨狐藏锋时无法被选为目标。</p>
+   <h3>贡献分</h3>
+   <ul class="gChips">${chip('1','每点有效伤害')}${chip('0.6','替队友每承伤 1 点')}${chip('6','每秒有效控制')}${chip('0.8','每点保护')}</ul>
+   <p class="gNote">白兔为队友实际恢复的生命计入保护，溢出和自疗不计。倒下的队员保留贡献。</p>
+   <h3>胜利后调价</h3>
+   <p>同职业的人均得分与全队人均相比：</p>
+   <ul class="gScale up">${chip('+0','低于 50%')}${chip('+2','50%')}${chip('+4','80%')}${chip('+6','120%')}${chip('+8','160%')}</ul>
+   <p class="gNote">每个职业一关只调一次价。</p>
+   <h3>冷板凳折扣</h3>
+   <p>没被雇佣的佣兵会降价。按连续未出场的关数：</p>
+   <ul class="gScale down">${chip('0','第 1 关')}${chip('−2','第 2 关')}${chip('−2','第 3 关')}${chip('−3','第 4 关')}${chip('−3','第 5 关')}${chip('−4','之后')}</ul>
+   <p class="gNote">最低 ${coin(10)}。再次雇佣后重新计数。</p></div>`;
    const restart=menu.hidden&&market.round>1&&phase==='shop';
    dialog(guide+(restart?`<div class="actions"><button id="restart" class="inlineLink">${tr('从第一关重新开始','Restart from Stage 1')}</button></div>`:''));
    if(el('restart'))btn('restart').onclick=confirmRestart
@@ -298,9 +334,9 @@ function setup(){
  }
  btn('route').onclick=intelligence;
  function shop(next:Market,party:Role[]=[]){
-   menu.hidden=true;canvas.hidden=false;suspended=null;refreshLanguage=false;updateSound();
+   menu.hidden=true;canvas.hidden=false;suspended=null;refreshLanguage=false;
    market=next;draft=party.slice();phase='shop';
-   el('summary').hidden=el('fight').hidden=true;el('shop').hidden=false;
+   el('summary').hidden=el('fight').hidden=true;el('shop').hidden=false;updateSound();
    el('shop').scrollTop=0;
    const {title,threat,enemy,reward}=current();
    btn('route').innerHTML=stages.map((s,i)=>`<span class="node ${i+1===market.round?'current':i+1<market.round?'past':''}">${i+1<market.round?icon('check'):i+1}</span>`).join('<i class="step"></i>')+'<span class="caption">'+tr('关卡情报','Stages')+icon('next')+'</span>';
@@ -475,7 +511,7 @@ function setup(){
    sizeHUD();
    const stage=current();
    match=new MercMatch(draft.slice(),stage.enemy.slice(),37+market.round*101,fx);
-   phase='battle';selected.clear();focus.clear();resetBox();
+   phase='battle';selected.clear();focus.clear();resetBox();updateSound();
    notes=match.players.map(()=>({zh:'',en:'',until:-1}));
    boosts=match.players.map(()=>({amount:0,until:-1,heal:false}));
    clockSecond=-1;

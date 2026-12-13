@@ -331,6 +331,33 @@ td:last-child{color:#ffdc79;font-size:1.12rem}
 #info h2{margin-bottom:1.15rem}#info h3{margin:.82rem 0 .23rem;color:#ffdf92;font-size:1.06rem}
 #info p{font-size:.95rem;line-height:1.62;color:#e3f2dc;font-weight:650}
 #info .actions{margin-top:1.2rem}
+#info .guide h3{margin:1.15rem 0 .5rem;font-size:1.08rem;color:#ffdf92;display:flex;align-items:center;gap:.5rem}
+#info .guide h3:after{content:"";flex:1;height:.12rem;border-radius:1rem;background:linear-gradient(90deg,#ffdf9266,#0000)}
+#info .guide .gLead{text-align:center;color:#cfe7d6;margin:-.5rem 0 1rem}
+#info .guide .gNote{font-size:.86rem;color:#b8d6c6;margin-top:.45rem;font-weight:600}
+#info .guide ol,#info .guide ul{list-style:none;margin:0;padding:0}
+#info .gLoop{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+#info .gLoop li{position:relative;padding:1rem .8rem .8rem;border-radius:1rem;background:#0b2c2e99;box-shadow:inset 0 0 0 .1rem #ffdf8a40}
+#info .gLoop i{position:absolute;top:-.7rem;left:.8rem;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#3a2405;background:linear-gradient(#ffe9a3,#f2b43c);box-shadow:0 .1rem .2rem #0006}
+#info .gLoop h4{margin:0 0 .3rem;color:#ffe9a8;font-size:1.02rem}
+#info .gLoop p{font-size:.86rem;line-height:1.5}
+#info .gLoop .coin,#info .guide .gNote .coin{color:#ffe486}
+#info .gKeysList{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .9rem}
+#info .gKeysList li{display:flex;align-items:center;gap:.55rem;font-size:.9rem;font-weight:650;color:#e3f2dc}
+#info .gKeys{display:flex;gap:.25rem;flex:0 0 auto;min-width:8.2rem}
+#info kbd{font:inherit;font-size:.8rem;font-weight:800;padding:.12rem .45rem;border-radius:.4rem;color:#123331;background:linear-gradient(#fff8df,#e9d7a6);box-shadow:0 .14rem 0 #8f7a45;white-space:nowrap}
+#info .gChips,#info .gScale{display:flex;flex-wrap:wrap;gap:.45rem}
+#info .gChips{display:grid;grid-template-columns:repeat(4,1fr)}
+#info .gChips li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.15rem;padding:.55rem .4rem;border-radius:.8rem;background:#0b2c2e99;box-shadow:inset 0 0 0 .1rem #ffdf8a33}
+#info .gChips b{font-size:1.25rem;color:#ffe486}
+#info .gChips span{font-size:.82rem;color:#cfe7d6;font-weight:650}
+#info .gScale li{flex:1;display:flex;flex-direction:column;align-items:center;padding:.45rem .2rem;border-radius:.7rem;background:#0b2c2e99}
+#info .gScale b{font-size:1.15rem}
+#info .gScale span{font-size:.76rem;color:#cfe7d6;font-weight:700}
+#info .gScale.up li:nth-child(2){background:#3d5a2a99}#info .gScale.up li:nth-child(3){background:#56702a99}#info .gScale.up li:nth-child(4){background:#7a7a2499}#info .gScale.up li:nth-child(5){background:#8f5f1f99}
+#info .gScale.up b{color:#ffe486}#info .gScale.down b{color:#9fe6c8}
+@media(max-width:640px){#info .gLoop,#info .gKeysList{grid-template-columns:1fr}#info .gChips{grid-template-columns:1fr 1fr}}
+
 .preview{border-top:1px solid #739b815e;padding:.62rem .92rem}
 .preview.active{background:linear-gradient(100deg,#673148,#34263fe3);outline:1px solid #efae67;border-radius:.86rem}
 .preview .row{display:flex;align-items:center;gap:.8rem;color:#ffe4a8}
@@ -427,11 +454,6 @@ td:last-child{color:#ffdc79;font-size:1.12rem}
  .details{padding-inline:.12rem}.countBox{gap:.18rem}.countBox button{gap:.1rem}
  .preview .row{flex-wrap:wrap}.preview .foes{order:3;flex:0 0 100%}
 }
-#tapStart{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8dvh;background:linear-gradient(#0000 55%,#0b2f2b8c);cursor:pointer;border:0;font:inherit}
-#tapStart[hidden]{display:none}
-#tapStart span{color:#fff3c3;background:#124b45ed;border:2px solid #ffe08a;border-radius:2em;padding:.6em 1.7em;font-weight:700;font-size:clamp(15px,1.5vw,28px);box-shadow:0 .4em 1.4em #0005;animation:tapPulse 1.8s ease-in-out infinite}
-@keyframes tapPulse{50%{transform:scale(1.05);box-shadow:0 .4em 2em #ffe08a66}}
-@media(prefers-reduced-motion:reduce){#tapStart span{animation:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 /* Title screen. Keep the controls in the sky and reserve the path for the party. */
 #menu{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#9edee9;font-size:clamp(11px,min(1.1vw,2.1dvh),32px);--leaf:#11544b}
@@ -566,7 +588,6 @@ html:lang(en) #loading [lang="zh-CN"],html:lang(zh) #loading [lang="en"]{display
 </style>
 </head>
 <body>
-<button id="tapStart" type="button"><span>Click anywhere to start</span></button>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
 <defs>
 <linearGradient id="au" x2="0" y2="1"><stop stop-color="#fff5a2"/><stop offset=".48" stop-color="#ffce46"/><stop offset="1" stop-color="#ed8413"/></linearGradient>
