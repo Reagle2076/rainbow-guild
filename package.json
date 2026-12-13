@@ -1,0 +1,21 @@
+{
+  "name": "rainbow-guild",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/merc-market.mjs && node test/merc-battle.mjs && node test/merc-quake.mjs",
+    "bench": "node test/merc-performance.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "esbuild": "0.25.10",
+    "typescript": "5.9.3"
+  },
+  "description": "Rainbow Guild - a 3D browser auto-battler. Hire animal mercenaries, watch them fight, steer the battle."
+}
